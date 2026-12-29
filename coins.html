@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<!--
+  Musonius /coins — Draft (Session 182)
+  Public page: how a vault handles coins, and why.
+  Source: docs/COIN_HANDLING.md; DEC-096, with DEC-080, DEC-093, and DEC-095.
+  If this page and DECISIONS.md disagree, the decision wins.
+
+  Do not write as if the in-app coin page already exists. It is decided and
+  not built (DEC-096 slice 2). The 30-day join has not been walked on a
+  long-wait vault.
+
+  Voice: match how_it_works.html and security.html. Public brand is Musonius.
+  Never call Musonius a wallet. Name Bitcoin recovery and Account recovery
+  apart. Name no spending-wallet brand. No em-dashes.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>How a vault handles coins. Musonius Multisig Vault</title>
+  <meta name="description" content="Bitcoin in a Musonius vault is separate coins, each with its own failsafe clock. How a payment chooses coins, and why.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ---------- Tokens ---------- */
+    :root {
+      --paper:        #F4EFE6;
+      --paper-deep:   #ECE5D8;
+      --ink:          #1A1714;
+      --ink-soft:     #4A443D;
+      --ink-mute:     #8A8276;
+      --rule:         #D9D1C0;
+      --oxblood:      #6B1F1A;
+      --oxblood-deep: #4A1612;
+      --font-serif:   'Cormorant Garamond', Georgia, serif;
+      --font-sans:    'Inter', system-ui, sans-serif;
+    }
+
+    /* ---------- Reset ---------- */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+    /* ---------- Page ---------- */
+    body {
+      font-family: var(--font-sans);
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* ---------- Lockup ---------- */
+    header {
+      padding: 32px 48px;
+      display: flex;
+      justify-content: flex-start;
+    }
+    .lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .lockup-mark { height: 26px; width: auto; flex-shrink: 0; }
+    .lockup-wordmark {
+      font-family: var(--font-serif);
+      font-weight: 500;
+      font-size: 32px;
+      letter-spacing: -0.012em;
+      line-height: 1;
+      color: var(--ink);
+    }
+    .lockup-rule {
+      width: 1px; height: 18px;
+      background: var(--rule);
+      margin: 0 6px;
+      align-self: center;
+    }
+    .lockup-tag {
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--ink-mute);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* ---------- Main ---------- */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 48px 96px;
+    }
+
+    .content {
+      width: 100%;
+      max-width: 720px;
+    }
+
+    /* ---------- Page heading ---------- */
+    h1.page-title {
+      font-family: var(--font-serif);
+      font-weight: 500;
+      font-size: 56px;
+      letter-spacing: -0.018em;
+      line-height: 1.10;
+      color: var(--ink);
+      margin-bottom: 24px;
+    }
+
+    p.lede {
+      font-family: var(--font-sans);
+      font-weight: 400;
+      font-size: 22px;
+      line-height: 1.50;
+      color: var(--ink-soft);
+      margin-bottom: 56px;
+    }
+
+    /* ---------- Section ---------- */
+    section {
+      margin-bottom: 96px;
+    }
+    section:last-of-type { margin-bottom: 96px; }
+
+    section h2 {
+      font-family: var(--font-serif);
+      font-weight: 500;
+      font-size: 40px;
+      letter-spacing: -0.012em;
+      line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 32px;
+    }
+
+    section h3 {
+      font-family: var(--font-serif);
+      font-weight: 500;
+      font-size: 28px;
+      letter-spacing: -0.012em;
+      line-height: 1.20;
+      color: var(--ink);
+      margin-top: 48px;
+      margin-bottom: 20px;
+    }
+
+    section p {
+      font-family: var(--font-sans);
+      font-weight: 400;
+      font-size: 18px;
+      line-height: 1.65;
+      color: var(--ink);
+      margin-bottom: 24px;
+    }
+    section p.secondary {
+      color: var(--ink-soft);
+    }
+    section p:last-child {
+      margin-bottom: 0;
+    }
+
+    section strong {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    section a.inline {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      transition: color 140ms ease;
+    }
+    section a.inline:hover,
+    section a.inline:focus-visible {
+      color: var(--oxblood);
+      outline: none;
+    }
+
+    /* ---------- CTAs ---------- */
+    .closing {
+      margin-top: 96px;
+      padding-top: 64px;
+      border-top: 1px solid var(--rule);
+      text-align: center;
+    }
+    .closing p {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 500;
+      font-size: 24px;
+      color: var(--ink-soft);
+      margin-bottom: 40px;
+      line-height: 1.4;
+    }
+    .choices {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .btn {
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 18px;
+      padding: 16px 32px;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition:
+        background-color 140ms ease,
+        color 140ms ease,
+        border-color 140ms ease,
+        transform 80ms ease;
+      min-width: 180px;
+      text-align: center;
+    }
+    .btn:hover,
+    .btn:focus-visible {
+      background: var(--oxblood);
+      color: var(--paper);
+      border-color: var(--oxblood);
+      outline: none;
+    }
+    .btn:active {
+      background: var(--oxblood-deep);
+      border-color: var(--oxblood-deep);
+      transform: translateY(1px);
+    }
+
+    /* ---------- Footer ---------- */
+    footer {
+      background: var(--paper-deep);
+      padding: 64px 48px 32px;
+      font-family: var(--font-sans);
+    }
+    .footer-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+    .footer-cols {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 48px;
+    }
+    .footer-cols h4 {
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 18px;
+      line-height: 1.3;
+      color: var(--ink);
+      margin-bottom: 20px;
+    }
+    .footer-cols ul { list-style: none; padding: 0; margin: 0; }
+    .footer-cols li { margin-bottom: 12px; }
+    .footer-cols li:last-child { margin-bottom: 0; }
+    .footer-cols a {
+      font-weight: 400;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+      text-decoration: none;
+      transition: color 140ms ease;
+    }
+    .footer-cols a:hover,
+    .footer-cols a:focus-visible { color: var(--oxblood); outline: none; }
+    .footer-base {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid var(--rule);
+    }
+    .footer-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink-mute);
+      text-decoration: none;
+      transition: color 140ms ease;
+    }
+    .footer-lockup:hover,
+    .footer-lockup:focus-visible { color: var(--oxblood); outline: none; }
+    .footer-lockup svg { height: 16px; width: auto; flex-shrink: 0; }
+    .footer-lockup span {
+      font-family: var(--font-serif);
+      font-weight: 500;
+      font-size: 20px;
+      line-height: 1;
+    }
+    .footer-meta {
+      font-weight: 400;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: var(--ink-mute);
+      text-align: right;
+    }
+    .footer-dot { color: var(--rule); margin: 0 8px; display: inline-block; }
+
+    @media (max-width: 720px) {
+      footer { padding: 48px 24px 28px; }
+      .footer-cols { grid-template-columns: 1fr; gap: 36px; }
+      .footer-cols h4 { font-size: 17px; margin-bottom: 16px; }
+      .footer-base { margin-top: 40px; flex-direction: column; align-items: flex-start; }
+      .footer-meta { text-align: left; }
+    }
+
+    /* ---------- Mobile ---------- */
+    @media (max-width: 720px) {
+      header { padding: 24px; }
+      main { padding: 24px 24px 64px; }
+      h1.page-title { font-size: 40px; margin-bottom: 20px; }
+      p.lede { font-size: 19px; margin-bottom: 40px; }
+      section { margin-bottom: 80px; }
+      section h2 { font-size: 32px; margin-bottom: 24px; }
+      section h3 { font-size: 24px; margin-top: 40px; }
+      section p { font-size: 17px; line-height: 1.6; }
+      .closing { margin-top: 64px; padding-top: 48px; }
+      .closing p { font-size: 20px; margin-bottom: 32px; }
+      .lockup-wordmark { font-size: 24px; }
+      .lockup-mark { height: 20px; }
+      .lockup-rule { height: 14px; margin: 0 4px; }
+      .lockup-tag { font-size: 10px; letter-spacing: 0.18em; }
+      .btn { font-size: 16px; padding: 14px 24px; min-width: 0; flex: 1 1 140px; }
+    }
+
+    @media (max-width: 380px) {
+      .lockup-tag { display: none; }
+      .lockup-rule { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a class="lockup" href="index.html" aria-label="Musonius Multisig Vault — home">
+      <svg class="lockup-mark" viewBox="0 0 52 46" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <rect x="0" y="2" width="52" height="11" fill="currentColor"/>
+        <rect x="9" y="13" width="6" height="33" fill="currentColor"/>
+        <rect x="37" y="13" width="6" height="33" fill="currentColor"/>
+      </svg>
+      <span class="lockup-wordmark">Musonius</span>
+      <span class="lockup-rule" aria-hidden="true"></span>
+      <span class="lockup-tag">Multisig Vault</span>
+    </a>
+  </header>
+
+  <main>
+    <article class="content">
+
+      <h1 class="page-title">How a vault handles coins.</h1>
+
+      <p class="lede">
+        Bitcoin in a vault is separate coins. Each coin has its own failsafe clock.
+      </p>
+
+      <section>
+        <h2>What a coin is.</h2>
+        <p>Bitcoin in a Musonius vault is a set of separate coins. Each coin is bitcoin sitting at one vault address.</p>
+        <p>Each coin has its own failsafe clock. The clock starts when that coin confirms. Moving a coin starts a new clock on whatever comes back as change. Logging in, checking the balance, opening Receive, and receiving new bitcoin leave a running clock as it is.</p>
+        <p>The clock Musonius shows follows the oldest coin. A vault is quiet when its coins have not moved, even if you still open Musonius.</p>
+        <p>This page is about the vault&rsquo;s bitcoin. <strong>Account recovery</strong> is one person getting back into their own Musonius sign-in. <strong>Bitcoin recovery</strong> is the vault&rsquo;s bitcoin, after the long wait.</p>
+      </section>
+
+      <section>
+        <h2>How a payment chooses coins.</h2>
+        <p>The owner does not pick coins on a payment. Musonius chooses them.</p>
+        <p>A payment spends the oldest confirmed coins it needs, until the amount and the fee are covered. It also joins coins in their last 30 days, even if the payment was already covered. It joins coins on an address the vault has already spent from. Unconfirmed coins stay out.</p>
+        <p>If one coin on an address is spent, every other unspent coin on that same address moves with it. Change returns to a fresh vault address.</p>
+        <p class="secondary">A coin already named in a waiting payment stays out of the next payment. A coin with no confirmation has no clock yet.</p>
+      </section>
+
+      <section>
+        <h2>Why each rule exists.</h2>
+
+        <h3>Oldest first</h3>
+        <p>The oldest coin is the one furthest along its clock. Spending it first refreshes the clock that is closest to opening Bitcoin recovery.</p>
+
+        <h3>The last 30 days</h3>
+        <p>A coin in its last 30 days is close to opening Bitcoin recovery. Joining it on the next payment moves it before that happens.</p>
+
+        <h3>A used address</h3>
+        <p>A vault address hides its keys until the vault first spends from it. That spend publishes the keys. Bitcoin left on that address, or sent there later, is easier to attack.</p>
+        <p>The old address stays visible. Moving the coins puts them on a fresh address, whose keys are still hidden.</p>
+        <p>Musonius never hands out a used address for Receive or change. Bitcoin can still land on a used address if someone pays a saved address, such as an exchange withdrawal list. The next payment moves that coin.</p>
+
+        <h3>Unconfirmed coins stay out</h3>
+        <p>A coin with no confirmation has no clock yet. Spending it would also make the payment wait on that confirmation. Unconfirmed coins stay out.</p>
+      </section>
+
+      <section>
+        <h2>A payment no longer spends every coin.</h2>
+        <p>A payment spends the coins it needs, plus the coins those rules add. It refreshes the clocks on the coins it spends. Coins left behind keep aging.</p>
+        <p>Moving every coin back into the vault starts a new clock on what comes back. That is a separate action from a payment.</p>
+        <p>The vault is for savings. Frequent spending belongs in a separate spending wallet, filled in advance. Musonius does not build that spending wallet, and it names no brand.</p>
+      </section>
+
+      <section>
+        <h2>The honest part.</h2>
+        <p>The 30-day join is part of how a payment chooses coins. It has not yet been checked on a vault with a long wait.</p>
+        <p>If a coin stays unmoved, its clock keeps running. After the long wait, Bitcoin recovery can open on that coin. That is the failsafe.</p>
+        <p>Account recovery gets a person back into Musonius. It leaves every coin clock as it is. Bitcoin recovery spends the vault&rsquo;s bitcoin after the long wait.</p>
+        <p>We name these on purpose.</p>
+      </section>
+
+      <div class="closing">
+        <p>Each coin keeps its own clock.</p>
+        <div class="choices">
+          <a class="btn" href="how_it_works.html">How it works</a>
+          <a class="btn" href="security.html">Security</a>
+        </div>
+      </div>
+
+    </article>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <nav class="footer-cols" aria-label="Footer">
+        <div>
+          <h4>The vault</h4>
+          <ul>
+            <li><a href="how_it_works.html">How it works</a></li>
+            <li><a href="coins.html" aria-current="page">How coins work</a></li>
+            <li><a href="shapes.html">Choosing your vault</a></li>
+            <li><a href="bitcoin_ira.html">Bitcoin IRAs</a></li>
+            <li><a href="faq.html">Questions</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>The thinking</h4>
+          <ul>
+            <li><a href="security.html">Security</a></li>
+            <li><a href="technical_stuff.html">Technical details</a></li>
+            <li><a href="kerckhoffs.html">Kerckhoffs&rsquo;s principle</a></li>
+            <li><a href="origin.html">Origin</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Musonius</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="https://testapp.musonius.io">Open the app</a></li>
+          </ul>
+        </div>
+      </nav>
+      <div class="footer-base">
+        <a class="footer-lockup" href="index.html" aria-label="Musonius Multisig Vault, home">
+          <svg viewBox="0 0 52 46" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><rect x="0" y="2" width="52" height="11" fill="currentColor"/><rect x="9" y="13" width="6" height="33" fill="currentColor"/><rect x="37" y="13" width="6" height="33" fill="currentColor"/></svg>
+          <span>Musonius</span>
+        </a>
+        <p class="footer-meta">Open source<span class="footer-dot" aria-hidden="true">&middot;</span>Built by Scott Porter</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

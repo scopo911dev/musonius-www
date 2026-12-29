@@ -360,6 +360,13 @@
       font-size: 12px;
       line-height: 1.45;
     }
+    .failure-reset a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .failure-reset a:hover,
+    .failure-reset a:focus-visible { color: var(--oxblood); outline: none; }
 
     /* ---------- CTAs ---------- */
     .closing {
@@ -636,7 +643,7 @@
 
         <p>Both waits are friction on purpose. Owner Exit protects against the simultaneous loss of both support relationships without turning the owner key into an everyday single point of failure. The longer inheritance wait protects the owner from a quiet alliance between the two support keyholders. The math makes either early spend impossible, and the long windows give legitimate parties time to notice and respond.</p>
 
-        <p>Both clocks reset whenever the owner uses the vault. A check-in moves the full balance back into the vault. Paying an invoice or sending bitcoin to another wallet also rebuilds the remaining balance as fresh outputs. In every case, all coins receive fresh locks and both inactivity periods restart. Normal owner activity is the proof of life that keeps the failsafe paths dormant.</p>
+        <p>Each coin has its own failsafe clock. A payment refreshes the coins it spends. Coins left behind keep aging. Moving a coin restarts that coin&rsquo;s waits. Logging in, checking the balance, and receiving bitcoin do not. Moving every coin back into the vault starts a new clock on what comes back. <a class="inline" href="coins.html">How a vault handles coins, and why.</a></p>
 
         <p>If a recovery-path transaction is signed and waiting to broadcast, you can still stop it. Spend the bitcoin yourself on the normal path with your normal-path cosigner before the wait completes. That spend consumes the inputs the recovery-path transaction was going to use, and the recovery-path transaction becomes invalid. The same mechanism works for any pending transaction on a recovery path.</p>
 
@@ -723,7 +730,7 @@
               </tr>
             </tbody>
           </table>
-          <div class="failure-reset"><div class="failure-reset-icon" aria-hidden="true">↺</div><div><strong>Owner activity keeps both failsafes locked.</strong><span>A check-in, invoice payment, or wallet transfer rebuilds all coins and restarts both inactivity periods.</span></div></div>
+          <div class="failure-reset"><div class="failure-reset-icon" aria-hidden="true">↺</div><div><strong>Moving a coin keeps that coin&rsquo;s failsafes locked.</strong><span>A payment refreshes the coins it spends. Coins left behind keep aging. <a href="coins.html">How a vault handles coins.</a></span></div></div>
         </div>
       </section>
 
@@ -774,6 +781,7 @@
           <h4>The vault</h4>
           <ul>
             <li><a href="how_it_works.html">How it works</a></li>
+            <li><a href="coins.html">How coins work</a></li>
             <li><a href="shapes.html">Choosing your vault</a></li>
             <li><a href="bitcoin_ira.html">Bitcoin IRAs</a></li>
             <li><a href="faq.html">Questions</a></li>

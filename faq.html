@@ -559,8 +559,8 @@
           </summary>
           <div class="answer">
           <p>It is set when the vault is created, typically somewhere between six and twelve months, and once the vault exists nobody can shorten or lengthen it. Not you, not us, not anyone. The Bitcoin network enforces it.</p>
-          <p>It does not run down while you are using the vault. Every transaction you confirm on the network starts the clock again, so ordinary use is what keeps the failsafe from maturing. Using the vault is the proof of life.</p>
-          <p>If a vault sits genuinely untouched for the full period, the failsafe matures. That is the mechanism working, not failing: it only ever opens because nothing has happened for a long time.</p>
+          <p>Each coin has its own clock. A payment starts a new clock on the coins it spends. Coins left behind keep aging. Moving coins is what keeps the failsafe from maturing. <a href="coins.html">How a vault handles coins.</a></p>
+          <p>If a coin sits untouched for the full period, the failsafe on that coin matures. It opens because that coin has not moved for a long time.</p>
           </div>
         </details>
         <details>
@@ -594,6 +594,7 @@
           <h4>The vault</h4>
           <ul>
             <li><a href="how_it_works.html">How it works</a></li>
+            <li><a href="coins.html">How coins work</a></li>
             <li><a href="shapes.html">Choosing your vault</a></li>
             <li><a href="bitcoin_ira.html">Bitcoin IRAs</a></li>
             <li><a href="faq.html" aria-current="page">Questions</a></li>

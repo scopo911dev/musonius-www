@@ -167,6 +167,18 @@
       color: var(--ink);
     }
 
+    section a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      transition: color 140ms ease;
+    }
+    section a:hover,
+    section a:focus-visible {
+      color: var(--oxblood);
+      outline: none;
+    }
+
     /* ---------- Hero illustration ---------- */
     .diagram-figure {
       display: block;
@@ -678,14 +690,14 @@
             <source src="musonius-paths.mp4" type="video/mp4">
             <a href="musonius-paths.mp4">Watch: what becomes possible over time</a>.
           </video>
-          <figcaption id="paths-video-caption"><strong>What becomes possible over time.</strong> On day one you sign every spend, with your cosigner or your inheritance keyholder. Only inactivity adds paths: after 3&ndash;6 months untouched, Owner Exit opens; after 9&ndash;15 months, Cosigner + Inheritance. Any spend restarts both waits and locks them again.</figcaption>
+          <figcaption id="paths-video-caption"><strong>What becomes possible over time.</strong> On day one you sign every spend, with your cosigner or your inheritance keyholder. Only inactivity adds paths: after 3&ndash;6 months untouched, Owner Exit opens; after 9&ndash;15 months, Cosigner + Inheritance. Moving a coin restarts that coin&rsquo;s waits and locks them again.</figcaption>
         </figure>
 
         <p class="timeline-followup"><a href="security.html#failure-modes">What happens when a key, or Musonius itself, fails? See the failure-mode table &rarr;</a></p>
 
         <p>The vault&rsquo;s rules are cumulative. During normal use, your signature and one of your keyholders are required. After a significant period of inactivity, you can use your owner key alone to migrate into a new vault if both keyholders are gone. Only after the longer period can your cosigner and inheritance keyholder recover without you. Until those waits mature, neither failsafe path can sign.</p>
 
-        <p>Any owner-authorized transaction resets the inactivity periods for every coin in the vault. A check-in does this by moving the full balance back into the vault. Paying even a nominal invoice or sending to another wallet does it too: the transaction rebuilds the remaining balance as fresh outputs, with fresh locks.</p>
+        <p>Each coin has its own failsafe clock. A payment spends the oldest confirmed coins it needs, and refreshes the clocks on the coins it spends. Coins left behind keep aging. Moving every coin back into the vault starts a new clock on what comes back. <a href="coins.html">How a vault handles coins, and why.</a></p>
 
         <p class="secondary">Each key lives on its holder&rsquo;s own hardware signing device. The Sovereignty Backup Kit, generated at vault setup, lets you use these paths through software we did not write. If Musonius is gone tomorrow, your vault still works. If you want to leave while your inheritance keyholder is available, you can leave immediately with those two keys. If both keyholders are gone, Owner Exit becomes available only after its inactivity wait. None of these mechanisms depend on us.</p>
 
@@ -720,6 +732,7 @@
           <h4>The vault</h4>
           <ul>
             <li><a href="how_it_works.html" aria-current="page">How it works</a></li>
+            <li><a href="coins.html">How coins work</a></li>
             <li><a href="shapes.html">Choosing your vault</a></li>
             <li><a href="bitcoin_ira.html">Bitcoin IRAs</a></li>
             <li><a href="faq.html">Questions</a></li>
