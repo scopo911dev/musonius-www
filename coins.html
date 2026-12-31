@@ -367,15 +367,33 @@
       <h1 class="page-title">How a vault handles coins.</h1>
 
       <p class="lede">
-        Bitcoin in a vault is separate coins. Each coin has its own failsafe clock.
+        Bitcoin in a vault is held as separate pieces, which we call coins. In this vault, each coin has its own failsafe clock.
       </p>
 
       <section>
         <h2>What a coin is.</h2>
-        <p>Bitcoin in a Musonius vault is a set of separate coins. Each coin is bitcoin sitting at one vault address.</p>
-        <p>Each coin has its own failsafe clock. The clock starts when that coin confirms. Moving a coin starts a new clock on whatever comes back as change. Logging in, checking the balance, opening Receive, and receiving new bitcoin leave a running clock as it is.</p>
+        <p>Your balance looks like one number. Underneath, it is made of separate pieces of bitcoin, a little like the bills in your pocket. Each time bitcoin arrives, that amount becomes its own piece. Bitcoin calls each piece a <strong>UTXO</strong>, short for unspent transaction output. On this page, we call it a coin.</p>
+        <p>A coin is spent whole. If you pay someone less than a coin holds, the payment uses the whole coin, sends them their share, pays the network fee, and returns the rest to you as a new coin. That new coin is called change. A larger payment can combine several coins. Any coin the payment does not use stays where it is.</p>
+        <p>Every coin sits at one vault address, and one address can hold more than one coin.</p>
+        <p>For a fuller picture, watch <a class="inline" href="https://x.com/ProofOfMoney/status/2037183222711468335" target="_blank" rel="noopener">Terence Michael&rsquo;s nine-minute video on UTXOs</a>. He posts as @ProofOfMoney on X.</p>
+      </section>
+
+      <section>
+        <h2>Your vault puts a clock on each coin.</h2>
+        <p>Bitcoin supports timelocks. A timelock is a waiting rule that can be written into the conditions for spending a coin. Most bitcoin carries no timelock at all.</p>
+        <p>Your vault&rsquo;s rules include a relative timelock. It measures how long one coin has sat still since it confirmed. Because the rule applies to each coin separately, every coin in the vault has its own clock. The Bitcoin network enforces it.</p>
+        <p>Musonius writes those rules with miniscript, a standard way of describing how bitcoin can be spent. That is the failsafe clock on each of your coins. Once the vault exists, we cannot change how its clocks run.</p>
+        <p>Only moving a coin resets its clock. The change that comes back is a new coin, so its clock starts over. Logging in, checking the balance, opening Receive, and receiving new bitcoin leave a running clock as it is.</p>
         <p>The clock Musonius shows follows the oldest coin. A vault is quiet when its coins have not moved, even if you still open Musonius.</p>
         <p>This page is about the vault&rsquo;s bitcoin. <strong>Account recovery</strong> is one person getting back into their own Musonius sign-in. <strong>Bitcoin recovery</strong> is the vault&rsquo;s bitcoin, after the long wait.</p>
+      </section>
+
+      <section>
+        <h2>The tradeoff.</h2>
+        <p>Because each coin keeps its own clock, every payment has to choose which coins to move. That choice is ours to make, and both simple answers cost something.</p>
+        <p>A payment can move every coin. Every clock starts over, and there is nothing to keep track of. But the person you pay can see your whole remaining balance, every coin is tied together in public, and the fee grows with the number of coins.</p>
+        <p>A payment can move only the coins it needs. Ordinary use stays quieter. The coins left behind keep aging, though, and their clocks keep running toward Bitcoin recovery.</p>
+        <p>Musonius used to build every payment from every coin. We now build a payment from the coins it needs, and we add a few rules for the coins that most need to move.</p>
       </section>
 
       <section>
@@ -387,7 +405,7 @@
       </section>
 
       <section>
-        <h2>Why each rule exists.</h2>
+        <h2>Why we chose each rule.</h2>
 
         <h3>Oldest first</h3>
         <p>The oldest coin is the one furthest along its clock. Spending it first refreshes the clock that is closest to opening Bitcoin recovery.</p>
@@ -405,8 +423,9 @@
       </section>
 
       <section>
-        <h2>A payment no longer spends every coin.</h2>
-        <p>A payment spends the coins it needs, plus the coins those rules add. It refreshes the clocks on the coins it spends. Coins left behind keep aging.</p>
+        <h2>What this means for you.</h2>
+        <p>A payment no longer spends every coin, so it no longer resets every clock. It refreshes the clocks on the coins it spends. Coins left behind keep aging.</p>
+        <p>A payment that needs several coins, or that joins coins near the end of their wait, can still show the person you pay more than the amount you sent.</p>
         <p>Moving every coin back into the vault starts a new clock on what comes back. That is a separate action from a payment.</p>
         <p>The vault is for savings. Frequent spending belongs in a separate spending wallet, filled in advance. Musonius does not build that spending wallet, and it names no brand.</p>
       </section>
