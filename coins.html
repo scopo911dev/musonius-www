@@ -2,12 +2,14 @@
 <!--
   Musonius /coins — Draft (Session 182)
   Public page: how a vault handles coins, and why.
-  Source: docs/COIN_HANDLING.md; DEC-096, with DEC-080, DEC-093, and DEC-095.
-  If this page and DECISIONS.md disagree, the decision wins.
+  Source: docs/COIN_HANDLING.md; DEC-096, DEC-098, and DEC-099, with DEC-080,
+  DEC-093, and DEC-095. If this page and DECISIONS.md disagree, the decision
+  wins.
 
   Do not write as if the in-app coin page already exists. It is decided and
   not built (DEC-096 slice 2). The 30-day join has not been walked on a
-  long-wait vault.
+  long-wait vault. The owner may add coins on a payment. A required coin
+  stays selected.
 
   Voice: match how_it_works.html and security.html. Public brand is Musonius.
   Never call Musonius a wallet. Name Bitcoin recovery and Account recovery
@@ -390,7 +392,7 @@
 
       <section>
         <h2>The tradeoff.</h2>
-        <p>Because each coin keeps its own clock, every payment has to choose which coins to move. That choice is ours to make, and both simple answers cost something.</p>
+        <p>Because each coin keeps its own clock, every payment has to choose which coins to move. Musonius makes that choice, and both simple answers cost something.</p>
         <p>A payment can move every coin. Every clock starts over, and there is nothing to keep track of. But the person you pay can see your whole remaining balance, every coin is tied together in public, and the fee grows with the number of coins.</p>
         <p>A payment can move only the coins it needs. Ordinary use stays quieter. The coins left behind keep aging, though, and their clocks keep running toward Bitcoin recovery.</p>
         <p>Musonius used to build every payment from every coin. We now build a payment from the coins it needs, and we add a few rules for the coins that most need to move.</p>
@@ -398,7 +400,7 @@
 
       <section>
         <h2>How a payment chooses coins.</h2>
-        <p>The owner does not pick coins on a payment. Musonius chooses them.</p>
+        <p>Musonius chooses the coins a payment must spend. You can open Advanced, see each coin and its clock, and add coins. A coin the payment needs stays selected.</p>
         <p>A payment spends the oldest confirmed coins it needs, until the amount and the fee are covered. It also joins coins in their last 30 days, even if the payment was already covered. It joins coins on an address the vault has already spent from. Unconfirmed coins stay out.</p>
         <p>If one coin on an address is spent, every other unspent coin on that same address moves with it. Change returns to a fresh vault address.</p>
         <p class="secondary">A coin already named in a waiting payment stays out of the next payment. A coin with no confirmation has no clock yet.</p>
@@ -425,6 +427,7 @@
       <section>
         <h2>What this means for you.</h2>
         <p>A payment no longer spends every coin, so it no longer resets every clock. It refreshes the clocks on the coins it spends. Coins left behind keep aging.</p>
+        <p>You can add coins to a payment, one at a time or all at once. Spending extra coins restarts their clocks and reveals those coins to the person you pay.</p>
         <p>A payment that needs several coins, or that joins coins near the end of their wait, can still show the person you pay more than the amount you sent.</p>
         <p>Moving every coin back into the vault starts a new clock on what comes back. That is a separate action from a payment.</p>
         <p>The vault is for savings. Frequent spending belongs in a separate spending wallet, filled in advance. Musonius does not build that spending wallet, and it names no brand.</p>
